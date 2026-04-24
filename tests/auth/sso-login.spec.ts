@@ -1,6 +1,6 @@
 import { test, expect } from "../../fixtures";
 import { Browser, BrowserContext, Page } from "@playwright/test";
-import { BASE_URL, COGNITO_DOMAIN, AUTH_PROXY_URL } from "../../config";
+import { BASE_URL, COGNITO_DOMAIN, AUTH_PROXY_URL, COGNITO_PATTERN } from "../../config";
 
 const AUTH_COOKIE = "_oauth2_proxy";
 const SESSION_LS_KEY = "foss_cognito_alive_ts";
@@ -28,7 +28,7 @@ test.describe("SSO Login Flow", () => {
     await page.waitForLoadState("networkidle");
 
     expect(await isOnCognito(page)).toBe(false);
-    expect(page.url()).toContain("arbisoft.com");
+    expect(page.url()).toContain(new URL(BASE_URL).hostname.split(".").slice(-2).join("."));
   });
 
   test("_oauth2_proxy cookie present on .arbisoft.com after login", async ({ context }) => {
@@ -87,7 +87,7 @@ test.describe("SSO Login Flow", () => {
     const page = await freshCtx.newPage();
 
     await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
-    await page.waitForURL(new RegExp(COGNITO_DOMAIN.replace(".", "\\.")), { timeout: 10000 });
+    await page.waitForURL(COGNITO_PATTERN, { timeout: 10000 });
 
     const url = new URL(page.url());
     expect(url.searchParams.get("redirect_uri")).toContain(AUTH_PROXY_URL);

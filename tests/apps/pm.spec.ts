@@ -1,5 +1,5 @@
 import { test, expect } from "../../fixtures";
-import { APP_URLS, COGNITO_DOMAIN } from "../../config";
+import { APP_URLS, COGNITO_DOMAIN, LOGIN_SELECTORS } from "../../config";
 
 const BASE = APP_URLS.pm;
 
@@ -15,14 +15,7 @@ test.describe("PM / Onboarding — Multi-App Validation", () => {
   test("no login wall on home page", async ({ page }) => {
     await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
-    const loginSelectors = [
-      'button:has-text("Sign in")',
-      'button:has-text("Log in")',
-      'a:has-text("Login")',
-      'input[type="password"]',
-    ];
-
-    for (const sel of loginSelectors) {
+    for (const sel of LOGIN_SELECTORS) {
       await expect(page.locator(sel).first()).not.toBeVisible();
     }
   });

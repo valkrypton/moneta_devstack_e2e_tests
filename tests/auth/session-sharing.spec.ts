@@ -43,7 +43,6 @@ test.describe("SSO Session Sharing Across Apps", () => {
       await page.goto(app.url, { waitUntil: "networkidle", timeout: 30000 });
 
       const finalUrl = page.url();
-      console.log(`${app.name} → ${finalUrl}`);
 
       // Must land on the app's own domain, not Cognito or auth proxy
       expect(finalUrl).not.toContain(COGNITO_DOMAIN);
@@ -65,8 +64,6 @@ test.describe("SSO Session Sharing Across Apps", () => {
       const finalUrl = page.url();
       const cookies = await context.cookies(finalUrl);
       const c = cookies.find((c) => c.name === AUTH_COOKIE);
-
-      console.log(`${app.name} → cookies: ${cookies.map((x) => x.name).join(", ")}`);
 
       expect(c, `${app.name} missing ${AUTH_COOKIE} cookie`).toBeDefined();
       expect(c!.value).not.toBe("");

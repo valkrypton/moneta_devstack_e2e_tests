@@ -1,5 +1,5 @@
 import { test, expect } from "../../fixtures";
-import { APP_URLS, COGNITO_DOMAIN } from "../../config";
+import { APP_URLS, COGNITO_DOMAIN, LOGIN_SELECTORS } from "../../config";
 
 const BASE = APP_URLS.outline;
 
@@ -60,7 +60,7 @@ test.describe("Outline (Docs) — Multi-App Validation", () => {
       expect(page.url()).toContain(path);
       expect(page.url()).not.toContain(COGNITO_DOMAIN);
 
-      await expect(page.locator("body")).not.toBeEmpty();
+      await expect(page.locator("main, article, [role='main'], h1, h2").first()).toBeAttached({ timeout: 10000 });
 
       // Page title should be meaningful
       const title = await page.title();

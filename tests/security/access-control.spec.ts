@@ -1,5 +1,5 @@
 import { test, expect, Browser } from "@playwright/test";
-import { BASE_URL, COGNITO_DOMAIN, AUTH_PROXY_URL, APPS } from "../../config";
+import { BASE_URL, COGNITO_DOMAIN, AUTH_PROXY_URL, APPS, COGNITO_PATTERN } from "../../config";
 
 const BASE = BASE_URL;
 const PROTECTED_APPS = APPS;
@@ -66,7 +66,7 @@ test.describe("Access Control — Unauthenticated", () => {
     const page = await ctx.newPage();
 
     await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 20000 });
-    await page.waitForURL(new RegExp(COGNITO_DOMAIN.replace(".", "\\.")), { timeout: 10000 });
+    await page.waitForURL(COGNITO_PATTERN, { timeout: 10000 });
 
     const url = new URL(page.url());
     expect(url.searchParams.get("redirect_uri")).toContain(AUTH_PROXY_URL);

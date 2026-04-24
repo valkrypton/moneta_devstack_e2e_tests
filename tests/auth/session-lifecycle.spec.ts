@@ -22,7 +22,8 @@ async function performLogout(page: Page): Promise<void> {
     'a[href*="logout"], a[href*="sign_out"], button:has-text("Logout"), button:has-text("Log out"), button:has-text("Sign out"), a:has-text("Logout"), a:has-text("Log out"), a:has-text("Sign out")'
   ).first();
 
-  await logoutLocator.click({ timeout: 10000 });
+  await logoutLocator.waitFor({ state: "visible", timeout: 10000 });
+  await logoutLocator.click();
   await page.waitForLoadState("networkidle", { timeout: 30000 }).catch(() => {});
 }
 
@@ -95,7 +96,7 @@ test.describe("Session Lifecycle — Logout", () => {
     }
   });
 
-  test("session cannot be resumed by replaying the old cookie after logout", async ({ browser }) => {
+  test("session cannot be resumed by replaying the old cookie after logout", async ({ browser }, testInfo) => {
     const { context: ctx1, page: page1 } = await loginFreshContext(browser);
     let savedCookies: Awaited<ReturnType<BrowserContext["cookies"]>> = [];
 
@@ -125,10 +126,12 @@ test.describe("Session Lifecycle — Logout", () => {
       const stillAuthenticated = !isAuthWall(finalUrl);
       // Document the finding — do not fail CI over known platform behavior
       if (stillAuthenticated) {
-        console.warn(
-          `[SECURITY FINDING] Pre-logout cookie replay grants access to ${finalUrl}. ` +
-          `foss-auth appears to use stateless JWTs with no server-side session revocation.`
-        );
+        testInfo.annotations.push({
+          type: "security-finding",
+          description:
+            `Pre-logout cookie replay grants access to ${finalUrl}. ` +
+            `foss-auth uses stateless JWTs — logout does not revoke server-side session.`,
+        });
       }
     } finally {
       await ctx2.close();

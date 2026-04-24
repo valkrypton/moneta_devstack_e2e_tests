@@ -1,7 +1,5 @@
 import { Page } from "@playwright/test";
-import { BASE_URL, COGNITO_DOMAIN } from "./config";
-
-const COGNITO_PATTERN = new RegExp(COGNITO_DOMAIN.replace(".", "\\."));
+import { BASE_URL, COGNITO_PATTERN } from "./config";
 const FOSS_PATTERN = /arbisoft\.com(?!.*amazoncognito)/;
 
 export async function cognitoLogin(page: Page): Promise<void> {

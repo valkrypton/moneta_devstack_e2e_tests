@@ -1,5 +1,5 @@
 import { test, expect } from "../../fixtures";
-import { APPS } from "../../config";
+import { APPS, LOGIN_SELECTORS } from "../../config";
 
 test.describe("Cross-App Consistency", () => {
   test("all apps return HTTP 2xx", async ({ page }) => {
@@ -32,15 +32,9 @@ test.describe("Cross-App Consistency", () => {
   });
 
   test("no app shows a login wall when authenticated", async ({ page }) => {
-    const loginSelectors = [
-      'input[type="password"]',
-      'button:has-text("Sign in")',
-      'button:has-text("Log in")',
-    ];
-
     for (const app of APPS) {
       await page.goto(app.url, { waitUntil: "domcontentloaded", timeout: 30000 });
-      for (const sel of loginSelectors) {
+      for (const sel of LOGIN_SELECTORS) {
         await expect(
           page.locator(sel).first(),
           `${app.name} shows login wall: ${sel}`

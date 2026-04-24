@@ -18,3 +18,13 @@ export const APPS = [
   { name: "Penpot",    url: APP_URLS.penpot },
   { name: "SurfSense", url: APP_URLS.surfsense },
 ];
+
+export const LOGIN_SELECTORS = [
+  'button:has-text("Sign in")',
+  'button:has-text("Log in")',
+  'a:has-text("Login")',
+  'input[type="password"]',
+];
+
+// Escape all regex special chars, not just the first dot
+export const COGNITO_PATTERN = new RegExp(COGNITO_DOMAIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
