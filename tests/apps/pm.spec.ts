@@ -1,14 +1,15 @@
 import { test, expect } from "../../fixtures";
+import { APP_URLS, COGNITO_DOMAIN } from "../../config";
 
-const BASE = "https://foss-pm.arbisoft.com";
+const BASE = APP_URLS.pm;
 
 test.describe("PM / Onboarding — Multi-App Validation", () => {
   test("home page loads and user is authenticated", async ({ page }) => {
     const res = await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
     expect(res?.status()).toBeLessThan(400);
-    expect(page.url()).toContain("foss-pm.arbisoft.com");
-    expect(page.url()).not.toContain("amazoncognito.com");
+    expect(page.url()).toContain(new URL(BASE).hostname);
+    expect(page.url()).not.toContain(COGNITO_DOMAIN);
   });
 
   test("no login wall on home page", async ({ page }) => {

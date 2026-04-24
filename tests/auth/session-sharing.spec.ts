@@ -1,15 +1,8 @@
 import { test, expect } from "../../fixtures";
 import { Page } from "@playwright/test";
+import { COGNITO_DOMAIN, AUTH_PROXY_URL, APPS } from "../../config";
 
-const COGNITO_DOMAIN = "amazoncognito.com";
 const AUTH_COOKIE = "_oauth2_proxy";
-
-const APPS = [
-  { name: "Outline (Docs)", url: "https://foss-docs.arbisoft.com" },
-  { name: "PM / Onboarding",  url: "https://foss-pm.arbisoft.com" },
-  { name: "Penpot (Design)",  url: "https://foss-design.arbisoft.com" },
-  { name: "SurfSense (Research)", url: "https://foss-research.arbisoft.com" },
-];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -54,7 +47,7 @@ test.describe("SSO Session Sharing Across Apps", () => {
 
       // Must land on the app's own domain, not Cognito or auth proxy
       expect(finalUrl).not.toContain(COGNITO_DOMAIN);
-      expect(finalUrl).not.toContain("foss-auth.arbisoft.com");
+      expect(finalUrl).not.toContain(AUTH_PROXY_URL);
       expect(new URL(finalUrl).hostname).toBe(appHost);
     }
 

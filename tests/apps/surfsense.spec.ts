@@ -1,14 +1,15 @@
 import { test, expect } from "../../fixtures";
+import { APP_URLS, COGNITO_DOMAIN } from "../../config";
 
-const BASE = "https://foss-research.arbisoft.com";
+const BASE = APP_URLS.surfsense;
 
 test.describe("SurfSense (Research) — Multi-App Validation", () => {
   test("home page loads and user is authenticated", async ({ page }) => {
     const res = await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
     expect(res?.status()).toBeLessThan(400);
-    expect(page.url()).toContain("foss-research.arbisoft.com");
-    expect(page.url()).not.toContain("amazoncognito.com");
+    expect(page.url()).toContain(new URL(BASE).hostname);
+    expect(page.url()).not.toContain(COGNITO_DOMAIN);
   });
 
   test("no login wall on home page", async ({ page }) => {
