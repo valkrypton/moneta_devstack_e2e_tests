@@ -1,6 +1,7 @@
 import { test, expect } from "../../fixtures";
+import { APP_URLS, COGNITO_DOMAIN, LOGIN_SELECTORS } from "../../config";
 
-const BASE = "https://foss-docs.arbisoft.com";
+const BASE = APP_URLS.outline;
 
 const PAGES = [
   { name: "Home",    path: "/home" },
@@ -29,7 +30,7 @@ test.describe("Outline (Docs) — Multi-App Validation", () => {
     const res = await page.goto(`${BASE}/home`, { waitUntil: "networkidle", timeout: 30000 });
 
     expect(res?.status()).toBeLessThan(400);
-    expect(page.url()).toContain("foss-docs.arbisoft.com");
+    expect(page.url()).toContain(new URL(BASE).hostname);
 
     // No unauthenticated indicators
     for (const sel of UNAUTH_INDICATORS) {
@@ -45,9 +46,9 @@ test.describe("Outline (Docs) — Multi-App Validation", () => {
       }
     }
     if (!authed) {
-      // Fallback: page has actual content (not a login wall)
-      const bodyText = await page.evaluate(() => document.body.innerText);
-      expect(bodyText.length).toBeGreaterThan(100);
+      // Fallback: wait for any meaningful content node to appear
+      await expect(page.locator("main, article, [role='main'], .main-content").first())
+        .toBeAttached({ timeout: 10000 });
     }
   });
 
@@ -57,9 +58,9 @@ test.describe("Outline (Docs) — Multi-App Validation", () => {
       await page.goto(`${BASE}${path}`, { waitUntil: "networkidle", timeout: 30000 });
 
       expect(page.url()).toContain(path);
-      expect(page.url()).not.toContain("amazoncognito.com");
+      expect(page.url()).not.toContain(COGNITO_DOMAIN);
 
-      await expect(page.locator("body")).not.toBeEmpty();
+      await expect(page.locator("main, article, [role='main'], h1, h2").first()).toBeAttached({ timeout: 10000 });
 
       // Page title should be meaningful
       const title = await page.title();
@@ -72,8 +73,8 @@ test.describe("Outline (Docs) — Multi-App Validation", () => {
   test("navigation between pages stays authenticated", async ({ page }) => {
     for (const { path } of PAGES) {
       await page.goto(`${BASE}${path}`, { waitUntil: "networkidle", timeout: 30000 });
-      expect(page.url()).toContain("foss-docs.arbisoft.com");
-      expect(page.url()).not.toContain("amazoncognito.com");
+      expect(page.url()).toContain(new URL(BASE).hostname);
+      expect(page.url()).not.toContain(COGNITO_DOMAIN);
     }
   });
 

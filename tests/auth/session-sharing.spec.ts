@@ -1,15 +1,8 @@
 import { test, expect } from "../../fixtures";
 import { Page } from "@playwright/test";
+import { COGNITO_DOMAIN, AUTH_PROXY_URL, APPS } from "../../config";
 
-const COGNITO_DOMAIN = "amazoncognito.com";
 const AUTH_COOKIE = "_oauth2_proxy";
-
-const APPS = [
-  { name: "Outline (Docs)", url: "https://foss-docs.arbisoft.com" },
-  { name: "PM / Onboarding",  url: "https://foss-pm.arbisoft.com" },
-  { name: "Penpot (Design)",  url: "https://foss-design.arbisoft.com" },
-  { name: "SurfSense (Research)", url: "https://foss-research.arbisoft.com" },
-];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -50,11 +43,10 @@ test.describe("SSO Session Sharing Across Apps", () => {
       await page.goto(app.url, { waitUntil: "networkidle", timeout: 30000 });
 
       const finalUrl = page.url();
-      console.log(`${app.name} → ${finalUrl}`);
 
       // Must land on the app's own domain, not Cognito or auth proxy
       expect(finalUrl).not.toContain(COGNITO_DOMAIN);
-      expect(finalUrl).not.toContain("foss-auth.arbisoft.com");
+      expect(finalUrl).not.toContain(AUTH_PROXY_URL);
       expect(new URL(finalUrl).hostname).toBe(appHost);
     }
 
@@ -72,8 +64,6 @@ test.describe("SSO Session Sharing Across Apps", () => {
       const finalUrl = page.url();
       const cookies = await context.cookies(finalUrl);
       const c = cookies.find((c) => c.name === AUTH_COOKIE);
-
-      console.log(`${app.name} → cookies: ${cookies.map((x) => x.name).join(", ")}`);
 
       expect(c, `${app.name} missing ${AUTH_COOKIE} cookie`).toBeDefined();
       expect(c!.value).not.toBe("");

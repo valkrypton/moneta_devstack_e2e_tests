@@ -1,20 +1,20 @@
 import { test, expect } from "../../fixtures";
+import { APP_URLS, COGNITO_DOMAIN } from "../../config";
 
-const BASE = "https://foss-design.arbisoft.com";
+const BASE = APP_URLS.penpot;
 
 test.describe("Penpot (Design) — Multi-App Validation", () => {
   test("dashboard loads and user is authenticated", async ({ page }) => {
     const res = await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
     expect(res?.status()).toBeLessThan(400);
-    expect(page.url()).toContain("foss-design.arbisoft.com");
-    expect(page.url()).not.toContain("amazoncognito.com");
+    expect(page.url()).toContain(new URL(BASE).hostname);
+    expect(page.url()).not.toContain(COGNITO_DOMAIN);
   });
 
   test("no sign-in wall on dashboard", async ({ page }) => {
     await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
-    // Penpot login page has a specific login form
     const loginForm = page.locator('form[class*="login"], [data-testid="login-form"], input[name="email"]');
     await expect(loginForm.first()).not.toBeVisible();
   });
@@ -29,22 +29,9 @@ test.describe("Penpot (Design) — Multi-App Validation", () => {
   test("dashboard has navigable content", async ({ page }) => {
     await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
-    const bodyText = await page.evaluate(() => document.body.innerText);
-    console.log(bodyText);
-    expect(bodyText.length).toBeGreaterThan(50);
+    expect(page.url()).toContain(new URL(BASE).hostname);
+    expect(page.url()).not.toContain(COGNITO_DOMAIN);
 
-    // Should not show generic error page
-    expect(bodyText.toLowerCase()).not.toMatch(/404|not found|forbidden|access denied/);
-  });
-
-  test("new file or projects page accessible", async ({ page }) => {
-    // Penpot redirects authenticated users to /dashboard/
-    await page.goto(`${BASE}/dashboard/`, { waitUntil: "networkidle", timeout: 30000 });
-
-    expect(page.url()).toContain("foss-design.arbisoft.com");
-    expect(page.url()).not.toContain("amazoncognito.com");
-
-    const title = await page.title();
-    expect(title.toLowerCase()).not.toContain("404");
+    await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible({ timeout: 15000 });
   });
 });

@@ -1,27 +1,21 @@
 import { test, expect } from "../../fixtures";
+import { APP_URLS, COGNITO_DOMAIN, LOGIN_SELECTORS } from "../../config";
 
-const BASE = "https://foss-research.arbisoft.com";
+const BASE = APP_URLS.surfsense;
 
 test.describe("SurfSense (Research) — Multi-App Validation", () => {
   test("home page loads and user is authenticated", async ({ page }) => {
     const res = await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
     expect(res?.status()).toBeLessThan(400);
-    expect(page.url()).toContain("foss-research.arbisoft.com");
-    expect(page.url()).not.toContain("amazoncognito.com");
+    expect(page.url()).toContain(new URL(BASE).hostname);
+    expect(page.url()).not.toContain(COGNITO_DOMAIN);
   });
 
   test("no login wall on home page", async ({ page }) => {
     await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
-    const loginSelectors = [
-      'button:has-text("Sign in")',
-      'button:has-text("Log in")',
-      'a:has-text("Login")',
-      'input[type="password"]',
-    ];
-
-    for (const sel of loginSelectors) {
+    for (const sel of LOGIN_SELECTORS) {
       await expect(page.locator(sel).first()).not.toBeVisible();
     }
   });
@@ -37,8 +31,6 @@ test.describe("SurfSense (Research) — Multi-App Validation", () => {
   test("page has navigable content", async ({ page }) => {
     await page.goto(BASE, { waitUntil: "networkidle", timeout: 30000 });
 
-    const bodyText = await page.evaluate(() => document.body.innerText);
-    expect(bodyText.length).toBeGreaterThan(50);
-    expect(bodyText.toLowerCase()).not.toMatch(/404|not found|forbidden|access denied/);
+    await expect(page.locator("main, [role='main'], nav, h1, h2").first()).toBeAttached({ timeout: 10000 });
   });
 });

@@ -1,8 +1,7 @@
 import { test, expect } from "../../fixtures";
 import { Browser, BrowserContext, Page } from "@playwright/test";
+import { BASE_URL, COGNITO_DOMAIN, AUTH_PROXY_URL, COGNITO_PATTERN } from "../../config";
 
-const BASE_URL = "https://foss.arbisoft.com";
-const COGNITO_DOMAIN = "amazoncognito.com";
 const AUTH_COOKIE = "_oauth2_proxy";
 const SESSION_LS_KEY = "foss_cognito_alive_ts";
 
@@ -11,7 +10,7 @@ const SESSION_LS_KEY = "foss_cognito_alive_ts";
 // ---------------------------------------------------------------------------
 
 async function getOauthCookie(context: BrowserContext) {
-  const cookies = await context.cookies("https://foss.arbisoft.com");
+  const cookies = await context.cookies(BASE_URL);
   return cookies.find((c) => c.name === AUTH_COOKIE);
 }
 
@@ -29,7 +28,7 @@ test.describe("SSO Login Flow", () => {
     await page.waitForLoadState("networkidle");
 
     expect(await isOnCognito(page)).toBe(false);
-    expect(page.url()).toContain("arbisoft.com");
+    expect(page.url()).toContain(new URL(BASE_URL).hostname.split(".").slice(-2).join("."));
   });
 
   test("_oauth2_proxy cookie present on .arbisoft.com after login", async ({ context }) => {
@@ -64,41 +63,40 @@ test.describe("SSO Login Flow", () => {
     expect(Date.now() - ts).toBeLessThan(24 * 60 * 60 * 1000);
   });
 
-  // test("unauthenticated request to protected URL redirects to Cognito", async ({
-  //   browser,
-  // }: {
-  //   browser: Browser;
-  // }) => {
-  //   // Fresh context — no storageState
-  //   const freshCtx = await browser.newContext();
-  //   const page = await freshCtx.newPage();
+  test("unauthenticated request to protected URL redirects to Cognito", async ({
+    browser,
+  }: {
+    browser: Browser;
+  }) => {
+    const freshCtx = await browser.newContext();
+    const page = await freshCtx.newPage();
 
-  //   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
-  //   expect(await isOnCognito(page)).toBe(true);
-  //   expect(page.url()).toContain("client_id=");
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+    expect(await isOnCognito(page)).toBe(true);
+    expect(page.url()).toContain("client_id=");
 
-  //   await freshCtx.close();
-  // });
+    await freshCtx.close();
+  });
 
-  // test("Cognito login URL carries correct client_id and redirect_uri", async ({
-  //   browser,
-  // }: {
-  //   browser: Browser;
-  // }) => {
-  //   const freshCtx = await browser.newContext();
-  //   const page = await freshCtx.newPage();
+  test("Cognito login URL carries correct client_id and redirect_uri", async ({
+    browser,
+  }: {
+    browser: Browser;
+  }) => {
+    const freshCtx = await browser.newContext();
+    const page = await freshCtx.newPage();
 
-  //   await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
-  //   await page.waitForURL(/amazoncognito\.com/, { timeout: 10000 });
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded" });
+    await page.waitForURL(COGNITO_PATTERN, { timeout: 10000 });
 
-  //   const url = new URL(page.url());
-  //   expect(url.searchParams.get("redirect_uri")).toContain("foss-auth.arbisoft.com");
-  //   expect(url.searchParams.get("response_type")).toBe("code");
-  //   expect(url.searchParams.get("scope")).toContain("openid");
-  //   expect(url.searchParams.get("code_challenge_method")).toBe("S256"); // PKCE
+    const url = new URL(page.url());
+    expect(url.searchParams.get("redirect_uri")).toContain(AUTH_PROXY_URL);
+    expect(url.searchParams.get("response_type")).toBe("code");
+    expect(url.searchParams.get("scope")).toContain("openid");
+    expect(url.searchParams.get("code_challenge_method")).toBe("S256"); // PKCE
 
-  //   await freshCtx.close();
-  // });
+    await freshCtx.close();
+  });
 });
 
 // ---------------------------------------------------------------------------
