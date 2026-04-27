@@ -22,6 +22,8 @@ jobs:
       CI: true
       FOSS_USER: ${{ secrets.FOSS_USER }}
       FOSS_PASS: ${{ secrets.FOSS_PASS }}
+      FOSS_ADMIN_USER: ${{ secrets.FOSS_ADMIN_USER }}
+      FOSS_ADMIN_PASS: ${{ secrets.FOSS_ADMIN_PASS }}
       FOSS_BASE_URL: ${{ vars.FOSS_BASE_URL }}
       FOSS_AUTH_PROXY_URL: ${{ vars.FOSS_AUTH_PROXY_URL }}
       FOSS_COGNITO_DOMAIN: ${{ vars.FOSS_COGNITO_DOMAIN }}

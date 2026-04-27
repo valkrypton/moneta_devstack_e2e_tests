@@ -24,6 +24,8 @@ cp .env.example .env
 |---|---|---|
 | `FOSS_USER` | Yes | SSO login email |
 | `FOSS_PASS` | Yes | SSO login password |
+| `FOSS_ADMIN_USER` | No* | PM god-mode admin email |
+| `FOSS_ADMIN_PASS` | No* | PM god-mode admin password |
 | `FOSS_BASE_URL` | No | Main portal URL |
 | `FOSS_AUTH_PROXY_URL` | No | oauth2-proxy URL |
 | `FOSS_COGNITO_DOMAIN` | No | Cognito domain (for auth wall detection) |
@@ -34,6 +36,8 @@ cp .env.example .env
 | `BROWSERS` | No | Comma-separated browsers to run: `chromium,firefox,webkit` |
 
 All URL variables default to the production deployment values — only set them if your deployment differs.
+
+\* `FOSS_ADMIN_USER`/`FOSS_ADMIN_PASS` are god-mode Django credentials (separate from SSO). God-mode admin login tests are skipped if these are not set.
 
 ## Running Tests
 
@@ -70,7 +74,7 @@ tests/
 ├── apps/
 │   ├── cross-app.spec.ts          # HTTP status, titles, domain, login wall checks
 │   ├── outline.spec.ts            # Outline (Docs) page navigation
-│   ├── pm.spec.ts                 # PM / Onboarding validation
+│   ├── pm.spec.ts                 # PM / Onboarding + god-mode access control
 │   ├── penpot.spec.ts             # Penpot design dashboard (runs headed — WebGL)
 │   └── surfsense.spec.ts          # SurfSense research app
 └── security/
@@ -85,6 +89,8 @@ Login runs once per worker via AWS Cognito SSO. Session state (cookies + localSt
 Session lifecycle tests manage their own isolated contexts and perform a full login/logout cycle to avoid contaminating the shared session.
 
 **Known finding:** `_oauth2_proxy` uses stateless JWTs. Logout clears the cookie client-side but does not invalidate the token server-side. A replayed pre-logout cookie grants access until the token naturally expires.
+
+**PM god-mode** (`/god-mode/`) has its own Django login form independent of SSO. SSO session does not grant access — admin credentials required. Sections tested: `general`, `email`, `workspace`, `ai`, `image`.
 
 ## CI
 

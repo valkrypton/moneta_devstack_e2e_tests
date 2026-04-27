@@ -19,6 +19,9 @@ export const APPS = [
   { name: "SurfSense", url: APP_URLS.surfsense },
 ];
 
+export const ADMIN_USER = process.env.FOSS_ADMIN_USER ?? "";
+export const ADMIN_PASS = process.env.FOSS_ADMIN_PASS ?? "";
+
 export const LOGIN_SELECTORS = [
   'button:has-text("Sign in")',
   'button:has-text("Log in")',
